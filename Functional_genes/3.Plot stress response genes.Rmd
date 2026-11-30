@@ -12,6 +12,8 @@ output: pdf_document
 # Obtain the relative abundance for differentially abundant genes
 # Calculate the mean relative abundance of each gene in irrigated and non-irrigated groups
 ```{r}
+design <- read.csv("./Data/Metadata.csv", header = T, row.names = 1)
+
 dd <- read.csv("./Output/Relative_abundance_percent_KO_count.csv", header = T, row.names = 1)
 dd <- dd[,rownames(design)]
 

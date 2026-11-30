@@ -8,6 +8,7 @@ s75,MI,irrigated
 s59,MI,irrigated
 s45,MI,irrigated
 s87,NR,irrigated
+s46,MI,irrigated
 s06,IL,non-irrigated
 s51,MI,non-irrigated
 s53,MI,non-irrigated
@@ -16,5 +17,4 @@ s12,IL,non-irrigated
 s60,MI,non-irrigated
 s76,MI,non-irrigated
 s02,MI,non-irrigated
-s46,MI,irrigated
 s88,NR,non-irrigated

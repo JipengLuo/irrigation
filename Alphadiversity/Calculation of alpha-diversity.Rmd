@@ -19,11 +19,11 @@ library(lme4)
 # Rarefy abundance data to minimum sequencing depth
 
 ```{r}
-design <- read.csv("Metadata.csv", row.names=1, header = T)
+design <- read.csv("./Data/Metadata.csv", row.names=1, header = T)
 head(design)
 # It is recommended to perform smoothing analysis using integer abundance data.
-spe1 <- read.csv("KOs.count.csv", row.names=1, header = T)
-spe1 <- read.csv("Species.count.csv", row.names=1, header = T)
+spe1 <- read.csv("./Data/KOs.count.csv", row.names=1, header = T)
+spe1 <- read.csv("./Data/Species.count.csv", row.names=1, header = T)
 spe1[1:5,1:5]
 spe <- t(spe1[,rownames(design)]) %>% as.data.frame()
 spe <- spe[,colSums(spe)>0]
@@ -43,8 +43,8 @@ rowSums(rarefied)
 rarecurve(x = rarefied, step = 100, col = "blue", cex = 0.6, las = 1)
 abline(0, 1, col = 'red')             
 text(1500, 1500, "1:1", pos = 2, col = 'red')
-write.csv(rarefied, file = "Species.count_rarefied.csv")
-write.csv(rarefied, file = "KOs.count_rarefied.csv")
+write.csv(rarefied, file = "./Output/Species.count_rarefied.csv")
+write.csv(rarefied, file = "./Output/KOs.count_rarefied.csv")
 ```
 
 
@@ -52,8 +52,8 @@ write.csv(rarefied, file = "KOs.count_rarefied.csv")
 
 ```{r}
 # Import data
-design <- read.csv("Metadata.csv",row.names=1) 
-spe_trans <- read.csv("Species.count_rarefied.csv", header = T, row.names = 1)
+design <- read.csv("./Data/Metadata.csv",row.names=1) 
+spe_trans <- read.csv("./Output/Species.count_rarefied.csv", header = T, row.names = 1)
 
 # Shannon
 Shannon <- diversity(spe_trans) 
@@ -110,7 +110,7 @@ anova(lmer(Simpson_evenness ~ Irrigation + (1|State), data = design))
 # Export data
 report = cbind(Shannon, Inv_Simpson, S, Pielou_evenness, Simpson_evenness)
 head(report)
-write.csv(report, file = "Species_alpha_diveristy_Rarefied.csv")
+write.csv(report, file = "./Output/Species_alpha_diveristy_Rarefied.csv")
 ```
 
 
@@ -118,8 +118,8 @@ write.csv(report, file = "Species_alpha_diveristy_Rarefied.csv")
 
 ```{r}
 # Import data
-design <- read.csv("Metadata.csv",row.names=1) 
-spe_trans <- read.csv("KOs.count_rarefied.csv", header = T, row.names = 1)
+design <- read.csv("./Data/Metadata.csv",row.names=1) 
+spe_trans <- read.csv("./Output/KOs.count_rarefied.csv", header = T, row.names = 1)
 
 # Shannon
 Shannon <- diversity(spe_trans) 
@@ -176,7 +176,7 @@ anova(lmer(Simpson_evenness ~ Irrigation + (1|State), data = design))
 # Export data
 report = cbind(Shannon, Inv_Simpson, S, Pielou_evenness, Simpson_evenness)
 head(report)
-write.csv(report, file = "KOs_alpha_diveristy_Rarefied.csv")
+write.csv(report, file = "./Output/KOs_alpha_diveristy_Rarefied.csv")
 ```
 
 

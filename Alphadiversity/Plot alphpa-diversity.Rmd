@@ -20,9 +20,9 @@ library(lme4)
 # Import taxonomic a-diversity dataset
 
 ```{r}
-design <- read.csv("Metadata.csv", header = T)
+design <- read.csv("./Data/Metadata.csv", header = T)
 # Taxonomic a-diversity
-data1 <- read.csv("Species_alpha_diversity_Rarefied.csv", header = T, row.names = 1)
+data1 <- read.csv("./Output/Species_alpha_diversity_Rarefied.csv", header = T, row.names = 1)
 data <- cbind(design, data1) # merge design and a-diversity
 ```
 
@@ -54,7 +54,7 @@ p1 <- ggplot(data, aes(x= Irrigation, y= Shannon, fill = Irrigation)) +
   annotate("text", x = 1.5, y = 4.6, label = "P = 0.011", size = 6)
 
 p1
-ggsave("Shannon_taxonomic.pdf", p1, width = 3.5, height = 4)
+ggsave("./Output/Shannon_taxonomic.pdf", p1, width = 3.5, height = 4)
 
 anova(lmer(Shannon ~ Irrigation + (1 | State), data = data)) # F= 6.2, P=0.015**
 
@@ -72,7 +72,7 @@ p2 <- ggplot(data, aes(x= Irrigation, y= S, fill= Irrigation)) +
   annotate("text", x = 1.5, y = 8630, label = "P = 0.560", size = 6)
 
 p2
-ggsave("Richness_taxonomic.pdf", p2, width = 3.5, height = 4)
+ggsave("./Output/Richness_taxonomic.pdf", p2, width = 3.5, height = 4)
 
 anova(lmer(S ~ Irrigation + (1 | State), data = data)) # F= 0.34, P = 0.560
 
@@ -90,7 +90,7 @@ p3 <- ggplot(data, aes(x= Irrigation, y= Pielou_evenness, fill= Irrigation)) +
   annotate("text", x = 1.5, y = 0.510, label = "P = 0.008", size = 6)
 
 p3
-ggsave("Pielou_evenness_taxonomic.pdf", p3, width = 3.5, height = 4)
+ggsave("./Output/Pielou_evenness_taxonomic.pdf", p3, width = 3.5, height = 4)
 
 anova(lmer(Pielou_evenness ~ Irrigation + (1 | State), data = data)) # F= 8.23, P = 0.008**
 
@@ -100,8 +100,8 @@ anova(lmer(Pielou_evenness ~ Irrigation + (1 | State), data = data)) # F= 8.23, 
 ## α-diversity of functional genes
 
 ```{r}
-design <- read.csv("Metadata.csv", header = T, row.names = 1)
-data2 <- read.csv("KOs_alpha_diveristy_Rarefied.csv", header = T, row.names = 1)
+design <- read.csv("./Data/Metadata.csv", header = T, row.names = 1)
+data2 <- read.csv("./Output/KOs_alpha_diveristy_Rarefied.csv", header = T, row.names = 1)
 data <- cbind(design, data2)
 ```
 
@@ -120,7 +120,7 @@ p5 <- ggplot(data, aes(x= Irrigation, y= Shannon, fill = Irrigation)) +
   annotate("text", x = 1.5, y = 7.61, label = "P = 0.113", size = 6)
 
 p5
-ggsave("Shannon_function.pdf", p5, width = 3.5, height = 4)
+ggsave("./Output/Shannon_function.pdf", p5, width = 3.5, height = 4)
 
 anova(lmer(Shannon ~ Irrigation + (1 | State), data = data)) # F = 2.58, P=0.113
 
@@ -138,7 +138,7 @@ p6 <- ggplot(data, aes(x= Irrigation, y= S, fill= Irrigation)) +
   annotate("text", x = 1.5, y = 7800, label = "P = 1.00", size = 6)
 
 p6
-ggsave("Richness_function.pdf", p6, width = 3.5, height = 4)
+ggsave("./Output/Richness_function.pdf", p6, width = 3.5, height = 4)
 
 anova(lmer(S ~ Irrigation + (1 | State), data = data)) # F=0.00, P=0.986
 
@@ -156,7 +156,7 @@ p7 <- ggplot(data, aes(x= Irrigation, y= Pielou_evenness, fill= Irrigation)) +
   annotate("text", x = 1.5, y = 0.863, label = "P = 0.244", size = 6)
 
 p7
-ggsave("Pielou evenness_function.pdf", p7, width = 3.5, height = 4)
+ggsave("./Output/Pielou evenness_function.pdf", p7, width = 3.5, height = 4)
 
 anova(lmer(Pielou_evenness ~ Irrigation + (1 | State), data = data)) # F=1.38, P=0.244
 
