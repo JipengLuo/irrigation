@@ -7,6 +7,14 @@ output: pdf_document
 
 ## Relationships between crop productivity and drought intensity
 
+
+# Retrieve and set the working directory
+```{r}
+rm(list=ls())
+getwd()
+setwd("~/GitHub/irrigation/code/4.Drought_Yield")
+```
+
 # Load packages
 
 ```{r}
@@ -21,24 +29,17 @@ library(lme4)
 ```
 
 
-# Retrieve and set the working directory
-```{r}
-rm(list=ls())
-getwd()
-setwd("~/GitHub/irrigation/code")
-```
-
 # 1. Examine the responses of plant productivity to drought intensity across years
 
 ```{r}
 # Import data set
-tg01 <- read_xlsx("../data/Drought_Yield/2013-2022_NDVI.xlsx")
+tg01 <- read_xlsx("../../data/Drought_Yield/2013-2022_NDVI.xlsx")
 tg <- tg01
 
 # Data summary
 drought_summary <- summarySE(data = tg, measurevar = "Drought.intensity", groupvars = c("Year"))
 
-source("./4.Drought_Yield/summarySE.R")
+source("summarySE.R")
 # 'summaryS' provides the standard deviation, standard error of the mean, and a (default 95%) confidence interval
 tgc <- summarySE(tg, measurevar= "NDVI", groupvars= c("Year", "Irrigation"))
 tgc
@@ -107,7 +108,7 @@ p1 <- ggplot(tgc2, aes(x = Year)) +
         legend.text = element_text(size = 14)  )
 
 p1
-ggsave("../figures/Fig.2a_NDVI ~ Drought relationshps_2013-2022.pdf", p1, width = 8.7, height = 5.5)
+ggsave("../../figures/Fig.2a_NDVI ~ Drought relationshps_2013-2022.pdf", p1, width = 8.7, height = 5.5)
 
 
 # Yield across years
@@ -131,7 +132,7 @@ p2 <- ggplot(data = tg, aes(x = Irrigation, y = NDVI, fill = Irrigation)) +
   annotate("text", x = 1.5, y = 0.825, label = "P < 0.001", size = 5)
 
 p2
-ggsave("../figures/Fig.2c_NDVI across years.pdf", p2, width = 3.1, height = 3.6)
+ggsave("../../figures/Fig.2c_NDVI across years.pdf", p2, width = 3.1, height = 3.6)
 
 # Statistic analysis of irrigation on stability using Linear Mixed Model analysis
 anova(lmer(NDVI ~ Irrigation + (1|State), data = tg))
@@ -143,7 +144,7 @@ anova(lmer(NDVI ~ Irrigation + (1|State), data = tg))
 
 ```{r}
 # 3. Analyse the inter-annual stability of yield
-tg01 <- read_xlsx("../data/Drought_Yield/2013-2022_NDVI.xlsx")
+tg01 <- read_xlsx("../../data/Drought_Yield/2013-2022_NDVI.xlsx")
 tg <- tg01[,-1]
 
 color <- c("irrigated"="#4169B2", "non-irrigated"="#BB2BA0")
@@ -201,7 +202,7 @@ p3 <- ggplot(data = cv_farm, aes(x = Irrigation, y = mean_NDVI, fill = Irrigatio
   annotate("text", x = 1.5, y = 0.825, label = "P = 0.008", size = 6)
 
 p3
-ggsave("./4.Drought_Yield/Mean annual NDVI.pdf", p3, width = 3.0, height = 3.6)
+ggsave("Mean annual NDVI.pdf", p3, width = 3.0, height = 3.6)
 
 # Statistic analysis of irrigation on stability using Linear Mixed Model analysis
 anova(lmer(mean_NDVI ~ Irrigation + (1|State), data = cv_farm))
@@ -228,7 +229,7 @@ p4 <- ggplot(data = cv_farm, aes(x = Irrigation, y = stability, fill = Irrigatio
   annotate("text", x = 1.5, y = 29.8, label = "P = 0.023", size = 6)
 
 p4
-ggsave("../figures/Fig.2d_Inter-annual stability of yield.pdf", p4, width = 3.0, height = 3.6)
+ggsave("../../figures/Fig.2d_Inter-annual stability of yield.pdf", p4, width = 3.0, height = 3.6)
 
 # Statistic analysis of irrigation on stability using Linear Mixed Model analysis
 anova(lmer(stability ~ Irrigation + (1|State), data = cv_farm))
@@ -415,7 +416,7 @@ geom_vline(xintercept = res_non$thr, color = "#BB2BA0", linetype = "dashed", lin
 
 
 p_overlay
-ggsave("../figures/Fig.2b_Drought intensity ~ Yield__threshold.pdf", p_overlay, width = 7.5, height = 5.5)
+ggsave("../../figures/Fig.2b_Drought intensity ~ Yield__threshold.pdf", p_overlay, width = 7.5, height = 5.5)
 ```
 
 
@@ -489,7 +490,7 @@ p6 <- p5 +
   )
 
 p6
-#ggsave("./Drought intensity ~ Yield__poly(x, 2)_All__threshold.pdf", p6, width = 7.0, height = 5.3)
+#ggsave("Drought intensity ~ Yield__poly(x, 2)_All__threshold.pdf", p6, width = 7.0, height = 5.3)
 ```
 
 
