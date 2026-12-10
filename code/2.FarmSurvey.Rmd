@@ -6,9 +6,10 @@ output: pdf_document
 ---
 
 
-## Quantify the interactive effects of socioeconomic factorss on irrigation decision using Random forest analysis
+## 1. Quantify the interactive effects of socioeconomic factorss on irrigation decision using Random forest analysis
 
 # Load packages
+
 ```{r}
 library(randomForest)
 library(rfPermute)
@@ -99,7 +100,7 @@ rf_model$confusion
 ```
 
 
-# Analysis and plot the result of interaction effects
+# 2. Analysis and plot the result of interaction effects
 
 ```{r}
 # 3. Build iml::Predictor
@@ -222,7 +223,7 @@ ggsave("../figures/Fig.S1b_Two-dimensional partial dependence.pdf", p1, width = 
 
 
 
-## Quantify the socioeconomic factors on irrigation decisions
+## 3. Quantify the socioeconomic factors on irrigation decisions
 
 # Load packages
 
@@ -291,7 +292,8 @@ model <- glm(Irrigation ~ Irrigation.history + drought.toler.variety.used + heal
                Gross.value.of.farm.products:healthy.soil.increa.drought.resillience +
                Gross.value.of.farm.products:Year.became.decision.maker, 
                data = data, family = binomial)
-pR2(model)
+
+pR2(model)  #  McFadden = 0.83
 
 
 # 2) Validate the results with independent chi-square test
@@ -300,10 +302,10 @@ chisq.test(table(data$Irrigation, data$Irrigation.history))   # X-squared = 51.6
 chisq.test(table(data$Irrigation, data$healthy.soil.increa.yields))   # X-squared = 2.8233, df = 2, p-value = 0.2437
 chisq.test(table(data$Irrigation, data$healthy.soil.increa.drought.resillience))   # X-squared = 2.8218, df = 4, p-value = 0.5881
 chisq.test(table(data$Irrigation, data$drought.toler.variety.used))   # X-squared = 4.7417, df = 4, p-value = 0.3148
-chisq.test(table(data$Irrigation, data$concern.drought.impact))   # X-squared = 17.93, df = 4, p-value = 0.001273
+chisq.test(table(data$Irrigation, data$concern.drought.impact))   # X-squared = 17.93, df = 4, p-value = 0.001273**
 chisq.test(table(data$Irrigation, data$warming.on.yield))   # X-squared = 1.5101, df = 4, p-value = 0.8248
 chisq.test(table(data$Irrigation, data$Education))   # X-squared = 3.6334, df = 3, p-value = 0.3039
-chisq.test(table(data$Gross.value.of.farm.products))   # X-squared = 21.067, df = 5, p-value = 0.0007869
+chisq.test(table(data$Gross.value.of.farm.products))   # X-squared = 21.067, df = 5, p-value = 0.0007869***
 
 ```
 
@@ -535,5 +537,132 @@ p_rf
 ggsave("../figures/Fig.1b_Random.Forest.classification.results.pdf", p_rf, width = 7.5, height = 5)
 ```
 
+
+
+# 4. Explore the influence of key soil properties, such as soil organic matter, sand content, TN, and available nitrogen
+
+# Load packages
+
+```{r}
+library(dplyr)
+library(tidyr)
+library(broom)
+```
+
+# Quantify the influence of selected soil properties in a overall model which also contains socioeconomic factors
+
+```{r}
+# 1. Import data
+farmer_data <- read.csv("../data/FarmSurvey/Socioeconomic_and_edaphic_data.csv", header = TRUE, row.names = 1)
+
+# Check the raw coding of two binary variables
+table(farmer_data$Irrigation, useNA = "ifany")
+table(farmer_data$Irrigation.history, useNA = "ifany")
+
+# 2. Define variables
+
+ordinal_numeric_vars <- c(
+  "drought.toler.variety.used",
+  "healthy.soil.increa.yields",
+  "healthy.soil.increa.drought.resillience",
+  "concern.drought.impact1",
+  "warming.on.yield",
+  "Year.became.decision.maker",
+  "Education",
+  "Gross.value.of.farm.products" )
+
+# True continuous soil variables
+
+soil_continuous_vars <- c(
+  "Moisture",
+  "TC",
+  "TN",
+  "pH",
+  "OM",
+  "Sand",
+  "AN" )
+
+# 3. Select the data and convert the variables correctly
+model_data <- farmer_data %>%
+  select(
+    Irrigation,
+    Irrigation.history,
+    all_of(ordinal_numeric_vars),
+    all_of(soil_continuous_vars)
+  ) %>%
+  mutate(
+    # Response Variable: Whether irrigation is currently taking place
+    Irrigation = factor(Irrigation, levels = c(0, 1), labels = c("No", "Yes")),
+    
+    # Binary explanatory variable: Whether there was a history of irrigation
+    Irrigation.history = factor(Irrigation.history, levels = c(0, 1), labels = c("No", "Yes")),
+    
+    # Converting ordinal variables to numerical values
+    across(all_of(ordinal_numeric_vars),  ~ as.numeric(as.character(.x))),
+    
+    # Ensure that soil variables are numeric
+    across(all_of(soil_continuous_vars),  ~ as.numeric(as.character(.x))) 
+    ) %>%
+  drop_na()
+
+
+# 4. Check the conversion results
+table(model_data$Irrigation, useNA = "ifany")
+table(model_data$Irrigation.history, useNA = "ifany")
+
+str(model_data)
+nrow(model_data)
+
+levels(model_data$Irrigation)
+# [1] "No"  "Yes"
+
+levels(model_data$Irrigation.history)
+# [1] "No"  "Yes"
+
+# 5. Standardized categorical variables and continuous soil variables
+vars_to_scale <- c(
+  ordinal_numeric_vars,
+  soil_continuous_vars)
+
+model_data <- model_data %>%
+  mutate(
+    across(
+      all_of(vars_to_scale),
+      ~ as.numeric(scale(.x)),
+      .names = "z_{.col}"
+    )
+  )
+
+
+
+# 6. Complete model
+
+model_full_numeric <- glm(
+  Irrigation ~
+    Irrigation.history +
+    z_drought.toler.variety.used +
+    z_healthy.soil.increa.yields +
+    z_healthy.soil.increa.drought.resillience +
+    z_concern.drought.impact1 +
+    z_warming.on.yield +
+    z_Year.became.decision.maker +
+    z_Education +
+    z_Gross.value.of.farm.products +
+    z_Moisture +
+    z_TN +
+    z_pH +
+    z_OM +
+    z_Sand +
+    z_AN,
+  data = model_data,
+  family = binomial(link = "logit")
+)
+
+
+# Evaluating Model Fit
+library(car)
+Anova(model_full_numeric, type = "II")
+# Soil organic matter and sand content are significantly associated with the irrigaiton decision
+```
 
 
