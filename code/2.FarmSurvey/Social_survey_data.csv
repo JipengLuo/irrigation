@@ -1,4 +1,4 @@
-Code,MSIVCODE,State,Irrigation,Irrigation history,drought toler variety used,healthy soil increa yields,healthy soil increa drought resillience,concern drought impact,warming on yield,Year.became.decision.maker,Education, Gross value of farm products
+Code,MSIVCODE,State,Irrigation,Irrigation.history,drought.toler.variety.used,healthy.soil.increa.yields,healthy.soil.increa.drought.resillience,concern.drought.impact,warming.on.yield,Year.became.decision.maker,Education, Gross.value.of.farm.products
 IL001,ILI001,Illinois,1,1,3,5,5,4,4,3,4,4
 IL002,ILI010,Illinois,1,0,2,5,5,5,2,5,4,5
 IL006,ILI009,Illinois,1,1,4,4,3,3,3,5,4,6
@@ -11,11 +11,11 @@ IL017,ILI004,Illinois,0,0,3,4,5,3,3,3,4,6
 IL021,ILI005,Illinois,1,1,3,5,5,5,4,2,2,4
 ILC1001,ILD012,Illinois,0,0,2,5,5,3,2,4,3,4
 ILC1005,ILD002,Illinois,0,0,1,5,5,3,4,4,4,3
-ILC1011,ILD016,Illinois,1,0,3,4,3,4,3,3,4,5
+ILC1011,ILD016,Illinois,0,0,3,4,3,4,3,3,4,5
 ILC1014,ILD003,Illinois,0,0,3,5,5,4,1,3,4,5
 ILC1015,ILD014,Illinois,0,0,2,4,4,5,4,3,4,5
 ILC1019,ILD009,Illinois,1,0,4,3,4,3,5,4,4,5
-ILC2031,ILD020,Illinois,1,0,4,5,5,4,3,3,2,5
+ILC2031,ILD020,Illinois,0,0,4,5,5,4,3,3,2,5
 ILC2034,ILD008,Illinois,0,0,3,5,5,1,3,3,4,4
 ILC2035,ILD005,Illinois,0,0,2,4,3,2,3,2,2,4
 ILC2036,ILD004,Illinois,0,0,3,5,5,2,4,3,3,1
@@ -28,7 +28,7 @@ ILC3053,ILD013,Illinois,0,0,2,4,4,3,3,1,2,2
 ILC3054,ILD017,Illinois,0,0,3,4,4,1,2,2,4,4
 ILC3061,ILD015,Illinois,0,0,4,4,4,5,4,2,3,5
 ILC3062,ILD018,Illinois,0,0,2,4,3,2,3,1,3,6
-ILC3067,ILD019,Illinois,1,0,2,5,3,5,4,1,3,4
+ILC3067,ILD019,Illinois,0,0,2,5,3,5,4,1,3,4
 IN003,INI001,Indiana,1,1,2,4,3,5,3,5,2,6
 IN004,INI010,Indiana,1,0,3,4,4,3,3,3,3,5
 IN005,INI006,Indiana,1,1,2,5,5,5,5,4,4,6

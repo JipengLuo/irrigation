@@ -10,9 +10,12 @@ output: pdf_document
 
 # Load packages
 ```{r}
+library(randomForest)
 library(rfPermute)
-library(iml)
 library(ggplot2)
+library(dplyr)
+library(tibble)
+library(iml)
 ```
 
 # Retrieve and set the working directory
@@ -115,7 +118,7 @@ pred_fun <- function(model, newdata) {
   prob[, positive_class]
 }
 
-predictor <- Predictor$new(
+predictor <- iml::Predictor$new(
   model            = rf_model,
   data             = X,
   y                = y,
@@ -293,13 +296,13 @@ pR2(model)
 
 # 2) Validate the results with independent chi-square test
 # Independent Chi-square test was used to confirm the results of GLM model
-chisq.test(table(data$Irrigation, data$Irrigation.history))   # X-squared = 44.464, df = 1, p-value = 2.591e-11***
-chisq.test(table(data$Irrigation, data$healthy.soil.increa.yields))   # X-squared = 2.6997, df = 2, p-value = 0.2593
-chisq.test(table(data$Irrigation, data$healthy.soil.increa.drought.resillience))   # X-squared = 1.4309, df = 4, p-value = 0.8388
-chisq.test(table(data$Irrigation, data$drought.toler.variety.used))   # X-squared = 4.5262, df = 4, p-value = 0.3394
-chisq.test(table(data$Irrigation, data$concern.drought.impact))   # X-squared = 23.244, df = 4, p-value = 0.0001132
-chisq.test(table(data$Irrigation, data$warming.on.yield))   # X-squared = 0.97466, df = 4, p-value = 0.9136
-chisq.test(table(data$Irrigation, data$Education))   # X-squared = 3.3307, df = 3, p-value = 0.3434
+chisq.test(table(data$Irrigation, data$Irrigation.history))   # X-squared = 51.637, df = 1, p-value = 6.678e-13***
+chisq.test(table(data$Irrigation, data$healthy.soil.increa.yields))   # X-squared = 2.8233, df = 2, p-value = 0.2437
+chisq.test(table(data$Irrigation, data$healthy.soil.increa.drought.resillience))   # X-squared = 2.8218, df = 4, p-value = 0.5881
+chisq.test(table(data$Irrigation, data$drought.toler.variety.used))   # X-squared = 4.7417, df = 4, p-value = 0.3148
+chisq.test(table(data$Irrigation, data$concern.drought.impact))   # X-squared = 17.93, df = 4, p-value = 0.001273
+chisq.test(table(data$Irrigation, data$warming.on.yield))   # X-squared = 1.5101, df = 4, p-value = 0.8248
+chisq.test(table(data$Irrigation, data$Education))   # X-squared = 3.6334, df = 3, p-value = 0.3039
 chisq.test(table(data$Gross.value.of.farm.products))   # X-squared = 21.067, df = 5, p-value = 0.0007869
 
 ```
@@ -315,118 +318,222 @@ colnames(otu01)
 otu <- otu01[,3:12]
 
 # Convert numerical variables into categorical variables such as factors, and perform classification using Random Forest.
-otu$Irrigation <- factor(otu$Irrigation, levels = c("0", "1"), labels = c("No", "Yes"), ordered = TRUE)
-otu$Irrigation.history <- factor(otu$Irrigation.history, levels = c("0", "1"), labels = c("No", "Yes"), ordered = TRUE)
-otu$drought.toler.variety.used <- factor(otu$drought.toler.variety.used, 
-                                         levels = c("1", "2", "3", "4", "5"), 
-                                         labels = c("not apply", "not use", "on some fields", "on all/most fields planted to same crop", "on all/most of my operation"), 
-                                         ordered = TRUE)
-otu$healthy.soil.increa.drought.resillience <- factor(otu$healthy.soil.increa.drought.resillience, 
-                          levels = c("1", "2", "3", "4", "5"), 
-                          labels = c("strongly disagree", "disagree", "not sure", "agree", "strongly agree"), 
-                                                      ordered = TRUE)
-otu$healthy.soil.increa.yields <- factor(otu$healthy.soil.increa.yields, 
-                          levels = c("1", "2", "3", "4", "5"), 
-                          labels = c("strongly disagree", "disagree", "not sure", "agree", "strongly agree"), 
-                          ordered = TRUE)
-otu$concern.drought.impact <- factor(otu$concern.drought.impact, 
-                          levels = c("1", "2", "3", "4", "5"), 
-                          labels = c("not at all concerned", "not very concerned", "somewhat concerned", "very concerned", "extremenly concerned"), 
-                                      ordered = TRUE)
-otu$warming.on.yield <- factor(otu$warming.on.yield, 
-                       levels = c("1", "2", "3", "4", "5"), 
-                       labels = c("not at all concerned", "not very concerned", "somewhat concerned", "very concerned", "extremenly concerned"), ordered = TRUE)
-otu$Education <- factor(otu$Education, 
-                        levels = c("1", "2", "3", "4"), 
-                        labels = c("Less than high school", "High school diploma", "Some college", "Bachelor's degree or higher"), 
-                        ordered = TRUE)
-otu$Year.became.decision.maker <- factor(otu$Year.became.decision.maker, 
-                                         levels = c("1", "2", "3", "4","5"), 
-                                         labels = c("10 years", "20 years", "30 years", "40 years", "more than 40 years"), 
-                                         ordered = TRUE)
-otu$Gross.value.of.farm.products <- factor(otu$Gross.value.of.farm.products, 
-                                           levels = c("1", "2", "3", "4", "5", "6"), 
-                                           labels = c("less than $100,000", "$100,000-$249,999", "$250,000-$349,999", "$350,000-$499,999","$500,000-$999,999","greater than $1,000,000"), 
-                                           ordered = TRUE)
-colnames(otu)
+# Prepare data
+otu_rfdata <- as.data.frame(otu)
 
-# Perform random forest analysis; This method obtains variation explained by the model.
-set.seed(123)
-otu_forest <- randomForest(Irrigation~., data = otu, importance = TRUE, ntree = 1000, mtry = 3, na.action = na.omit)
-otu_forest
+# Ensure that the response variable is categorical
+otu_rfdata$Irrigation <- as.factor(otu_rfdata$Irrigation)
 
-# Creating an Importance Ranking Chart (Using the Built-in Method)
-varImpPlot(otu_forest)
+# Remove missing observations
+otu_rfdata <- droplevels(na.omit(otu_rfdata))
 
-# Perform random forest analysis using rfPermute, where we can obtain model P-values
+# Check sample size and class distribution
+dim(otu_rfdata)
+table(otu_rfdata$Irrigation)
+
+stopifnot(nlevels(otu_rfdata$Irrigation) == 2L)
+
+# Random forest with permutation tests
 set.seed(1234)
-otu_rfP <- rfPermute(Irrigation ~., data = otu, importance=TRUE, ntree=500, nrep=1000, proximity=T, na.action=na.omit)
-otu_rfP
+
+otu_rfP <- rfPermute::rfPermute(
+  Irrigation ~ .,
+  data = otu_rfdata,
+  importance = TRUE,
+  ntree = 1000,
+  mtry = 3,
+  num.rep = 1000,
+  num.cores = 1,
+  proximity = FALSE,
+  na.action = na.fail
+)
+
+# Model summary
+print(otu_rfP)
+
+# Verify the actual number of permutations
+otu_rfP$num.rep
+
+stopifnot(dim(otu_rfP$null.dist$scaled)[3] == 1000)
 
 
-# 1). Extract the importance scores for the predictor variables (standardized scores)
-importance_otu.scale <- data.frame(importance(otu_rfP, scale = TRUE), check.names = FALSE)
-importance_otu.scale
-# plot scaled importance scores
-plotImportance(otu_rfP, scale = TRUE)
-# plot unscaled and only significant scores
-plotImportance(otu_rfP, scale = FALSE, sig.only = TRUE)
 
+# Extract the original random forest model
+otu_forest <- rfPermute::as.randomForest(otu_rfP)
 
-# Extracting the significance of the importance scores for predictor variables (using standardized scores as an example)
-# summary(otu_rfP)
-importance_otu.scale.pval <- (otu_rfP$pval)[ , , 2]
-importance_otu.scale.pval <- na.omit(importance_otu.scale.pval)
-importance_otu.scale.pval
+# Model performance
+print(otu_forest)
 
-# Create a chart to display the importance scores of the predictor variables (standardized scores)
-plot(importance(otu_rfP, scale = TRUE))
+# Confusion matrix
+otu_forest$confusion
 
-# Sort the predictor variables by importance score, for example, based on “%IncMSE”
-importance_otu.scale <- importance_otu.scale[order(importance_otu.scale$'MeanDecreaseAccuracy', decreasing = TRUE), ]
-importance_otu.scale
-
-
-# Ploting of %IncMSE value
-library(ggplot2)
-
-importance_otu.scale$OTU_name <- rownames(importance_otu.scale)
-importance_otu.scale$OTU_name <- factor(importance_otu.scale$OTU_name, levels = importance_otu.scale$OTU_name)
-
-# Cross-validation results indicate that the model with the first 9 predictors has the best fitness.
-importance_otu.scale <- importance_otu.scale[1:9,]
-
-theme_set(theme_bw())
-p <- ggplot() + 
-  geom_col(data = importance_otu.scale, aes(reorder(OTU_name, `MeanDecreaseAccuracy`), `MeanDecreaseAccuracy`),
-           width=0.65, fill= '#4169B2', color= "black", alpha = 0.9) +    # #BB2BA0
-  labs(title = NULL, x = NULL, y = 'Mean dcrease in accuracy', fill = NULL) +
-  theme(panel.grid = element_blank(),
-        #panel.background = element_blank(),
-        axis.line = element_line(colour = 'black'),
-        axis.text = element_text(size = 15, colour = "black"),
-        axis.title = element_text(size = 15, colour = "black")) +
-  scale_y_continuous(expand = c(0, 0),limits = c(-10, 40), breaks = seq(-10, 40, 10))
-
-p + coord_flip() #+ geom_hline(yintercept = 0, linetype = "dashed")
-
-# Indicates the significance of predictor variables; by default, p < 0.05 is denoted by *, p < 0.01 by **, and p < 0.001 by ***
-for (OTU in rownames(importance_otu.scale)) {
-  importance_otu.scale[OTU,'MeanDecreaseAccuracy'] <- importance_otu.scale.pval[OTU,'MeanDecreaseAccuracy']
-  if (importance_otu.scale[OTU,'MeanDecreaseAccuracy'] >= 0.05) importance_otu.scale[OTU,'MDA.sig'] <- ''
-  else if (importance_otu.scale[OTU,'MeanDecreaseAccuracy.pval'] >= 0.01 & importance_otu.scale[OTU,'MeanDecreaseAccuracy.pval'] < 0.05) importance_otu.scale[OTU,'MeanDecreaseAccuracy.sig'] <- '*'
-  else if (importance_otu.scale[OTU,'MeanDecreaseAccuracy.pval'] >= 0.001 & importance_otu.scale[OTU,'MeanDecreaseAccuracy.pval'] < 0.01) importance_otu.scale[OTU,'MeanDecreaseAccuracy.sig'] <- '**'
-  else if (importance_otu.scale[OTU,'MeanDecreaseAccuracy.pval'] < 0.001) importance_otu.scale[OTU,'MeanDecreaseAccuracy.sig'] <- '***'
-}
-
-p <- p + geom_text(data = importance_otu.scale,
-                   aes(x = OTU_name, y = `MeanDecreaseAccuracy`, label = `MeanDecreaseAccuracy.sig`), nudge_y = 1)
-
-p1 <- p + coord_flip() +
-  annotate('text', label=sprintf('italic(R^2) == %.2f', 22.1), x = 2, y = 20, size = 5, parse=TRUE)
-p1
-
-ggsave("../figures/Fig.1b_Random.Forest.classification.results.pdf", p1, width = 7.5, height = 5)
+# OOB error rate
+tail(otu_forest$err.rate, 1)
 ```
+
+
+# Extract data and make a plot
+
+```{r}
+# Built-in importance plot
+randomForest::varImpPlot(otu_forest, type = 1, scale = TRUE, main = "Random forest variable importance")
+
+# Extract scaled importance scores
+imp_scaled <- randomForest::importance(otu_forest, scale = TRUE)
+
+# Extract unscaled importance scores
+imp_unscaled <- randomForest::importance(otu_forest, scale = FALSE)
+
+# Extract permutation P-values
+pval_scaled <- otu_rfP$pval[, , "scaled"]
+
+pval_unscaled <- otu_rfP$pval[, , "unscaled"]
+
+# Check results separately
+print(imp_scaled)
+print(imp_unscaled)
+print(pval_scaled)
+print(pval_unscaled)
+
+# Check available metrics
+colnames(imp_scaled)
+colnames(pval_scaled)
+
+
+# Match P-values to importance scores
+pval_scaled <- pval_scaled[
+  rownames(imp_scaled),
+  colnames(imp_scaled),
+  drop = FALSE
+]
+
+# Rename P-value columns
+colnames(pval_scaled) <- paste0(colnames(pval_scaled), ".pval")
+
+# Combine importance scores and P-values
+importance_otu.scale <- data.frame(
+  imp_scaled,
+  pval_scaled,
+  check.names = FALSE
+)
+
+# Sort by MeanDecreaseAccuracy
+importance_otu.scale <- importance_otu.scale[
+  order(
+    importance_otu.scale$MeanDecreaseAccuracy,
+    decreasing = TRUE
+  ),
+  ,
+  drop = FALSE
+]
+
+# Print results
+importance_otu.scale
+
+# Check whether importance and P-values are identical
+all.equal(importance_otu.scale$MeanDecreaseAccuracy, importance_otu.scale$MeanDecreaseAccuracy.pval)
+
+
+importance_df <- data.frame(
+  Variable = rownames(imp_scaled),
+  
+  MeanDecreaseAccuracy =
+    imp_scaled[, "MeanDecreaseAccuracy"],
+  
+  Unscaled_MDA =
+    imp_unscaled[
+      rownames(imp_scaled),
+      "MeanDecreaseAccuracy"
+    ],
+  
+  Pvalue =
+    pval_scaled[
+      rownames(imp_scaled),
+      "MeanDecreaseAccuracy.pval"
+    ],
+  
+  row.names = NULL
+) %>%
+  mutate(
+    P_adjust = p.adjust(Pvalue, method = "BH"),
+    
+    Significance = case_when(
+      Pvalue < 0.001 ~ "***",
+      Pvalue < 0.01  ~ "**",
+      Pvalue < 0.05  ~ "*",
+      TRUE ~ "ns"
+    ),
+    
+    Significance_BH = case_when(
+      P_adjust < 0.001 ~ "***",
+      P_adjust < 0.01  ~ "**",
+      P_adjust < 0.05  ~ "*",
+      TRUE ~ "ns"
+    )
+  ) %>%
+  arrange(desc(MeanDecreaseAccuracy))
+
+importance_df
+
+
+
+importance_df <- importance_df %>%
+  mutate(
+    Variable = factor(
+      Variable,
+      levels = rev(Variable)
+    ),
+    
+    Sig_group = ifelse(
+      Pvalue < 0.05,
+      "Significant",
+      "Not significant"
+    ),
+    
+    Label = ifelse(
+      Significance == "ns",
+      "",
+      Significance
+    )
+  )
+
+
+# OOB error rate
+OOB_error <- tail(otu_forest$err.rate[, "OOB"], 1)
+# OOB accuracy
+OOB_accuracy <- 1 - OOB_error
+
+cat("OOB error:",  round(OOB_error * 100, 2), "%\n")
+
+# Model OOB accuracy: 85%
+cat("OOB accuracy:", round(OOB_accuracy * 100, 2), "%\n")
+
+# Confusion matrix
+otu_forest$confusion
+
+
+
+# Plot
+p_rf <- ggplot(importance_df, aes(x = MeanDecreaseAccuracy, y = Variable)) +
+  geom_col(width = 0.65, color = "black", linewidth = 0.25) +
+  #geom_vline(xintercept = 0, linewidth = 0.4, linetype = "dashed") +
+  geom_text(aes(label = Label, hjust = ifelse(MeanDecreaseAccuracy >= 0, -0.4, 1.4)), size = 5) +
+  #scale_fill_manual(values = c("Significant" = "#397C78", "Not significant" = "#D9D9D9")) +
+  scale_x_continuous(expand = expansion(mult = c(0.1, 0.2))) +
+  labs(x = "Mean decrease in accuracy", y = NULL, fill = NULL  ) +
+  theme_bw() +
+  theme(
+    panel.grid = element_blank(),
+    axis.title = element_text(size = 16, color = "black"),
+    axis.text.x = element_text(size = 15),
+    axis.text.y = element_text(size = 15),
+    legend.position = "top",
+    axis.ticks.y = element_blank()
+  )
+
+p_rf
+ggsave("../figures/Fig.1b_Random.Forest.classification.results.pdf", p_rf, width = 7.5, height = 5)
+```
+
 
 
